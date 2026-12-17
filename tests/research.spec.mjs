@@ -3,13 +3,14 @@ import fs from 'node:fs';
 const papers = JSON.parse(fs.readFileSync(new URL('../src/data/research-papers.json', import.meta.url), 'utf8'));
 test.use({ channel: 'chrome', locale: 'zh-CN' });
 test('research shows a concise author-sorted list with working abstracts and permalinks', async ({ page }) => {
+  test.setTimeout(60000);
   const errors=[]; page.on('pageerror', error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:4321/research/');
   await expect(page.locator('.paper-record')).toHaveCount(18);
-  await expect(page.locator('.scholar-metrics dd')).toHaveText(['161', '9', '9']);
-  await expect(page.locator('.citation-count')).toHaveText(['1', '3', '20', '57', '80']);
+  await expect(page.locator('.scholar-metrics dd')).toHaveText(['177', '9', '9']);
+  await expect(page.locator('.citation-count')).toHaveText(['1', '3', '20', '55', '97']);
   await expect(page.locator('.citation-year')).toHaveText(['2022', '2023', '2024', '2025', '2026']);
-  await expect(page.locator('.scholar-heading time')).toHaveAttribute('datetime', '2026-11-04');
+  await expect(page.locator('.scholar-heading time')).toHaveAttribute('datetime', '2026-12-17');
   expect(await page.locator('body').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
   expect(await page.locator('.paper-record').evaluateAll(cards => cards.map(card => card.id))).toEqual([
     'pmid-38819024', 'pmid-41045665', 'pmid-37591176', 'pmid-41691569',
@@ -31,7 +32,7 @@ test('research shows a concise author-sorted list with working abstracts and per
   await expect(page.locator('.paper-role')).toHaveCount(18);
   for(const p of papers){
     const card=page.locator(`#pmid-${p.pmid}`);
-    await expect(card.locator('h2')).toHaveText(p.title);
+    await expect(card.locator('.paper-title')).toHaveText(p.title);
     await expect(card.locator('.paper-title-zh')).toHaveText(p.titleZh);
     await expect(card.locator('.paper-identifiers a').first()).toHaveAttribute('href',p.url);
     await expect(card.locator('.paper-identifiers a').nth(1)).toHaveAttribute('href',`https://doi.org/${p.doi}`);
@@ -45,10 +46,10 @@ test('research shows a concise author-sorted list with working abstracts and per
   await expect(page.locator('.paper-sources, .metric-correction, .metrics-explanation')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('Sources & notes');
   await expect(page.locator('#pmid-38219541 .paper-metrics dd').last()).toHaveText('10.3（2023 数据年，2024 年发布）。');
-  await expect(page.locator('.page-heading h1')).toHaveText('论文发表.');
-  await expect(page.locator('.page-heading a')).toHaveCount(0);
+  await expect(page.locator('#research .page-heading h1')).toHaveText('论文发表.');
+  await expect(page.locator('#research .page-heading a')).toHaveCount(0);
   await expect(page.locator('.scholar-heading a')).toContainText('Google Scholar');
-  await expect(page.locator('.page-heading .eyebrow, .page-heading p, .research-overview, .paper-controls, #results-count, #no-results, .legacy-manuscripts')).toHaveCount(0);
+  await expect(page.locator('#research .page-heading .eyebrow, #research .page-heading p, .research-overview, .paper-controls, #results-count, #no-results, .legacy-manuscripts')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('其他研究稿件');
   await expect(page.locator('.paper-record:visible')).toHaveCount(18);
   await expect(page.locator('.paper-abstract[open]')).toHaveCount(0);

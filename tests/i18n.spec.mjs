@@ -22,11 +22,11 @@ test('manual preference persists across routes and reloads, and Browser resets i
   await page.selectOption('#language', 'zh');
   await page.getByRole('link', { name: '研究', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
-  await expect(page.locator('.page-heading h1')).toHaveText('论文发表.');
+  await expect(page.locator('#research .page-heading h1')).toHaveText('论文发表.');
   await page.reload();
   await expect(page.locator('#language')).toHaveValue('zh');
   await page.selectOption('#language', 'en');
-  await expect(page.locator('.page-heading h1')).toHaveText('Publications.');
+  await expect(page.locator('#research .page-heading h1')).toHaveText('Publications.');
   await expect(page.locator('.paper-record')).toHaveCount(18);
   await expect(page.locator('.paper-title-zh').first()).toBeHidden();
   await page.locator('.paper-abstract summary').first().click();
@@ -40,9 +40,9 @@ test('manual preference persists across routes and reloads, and Browser resets i
   await context.close();
 });
 
-test('four routes translate fully and fit desktop and mobile in both themes', async ({ page }) => {
+test('all four sections translate fully and fit desktop and mobile in both themes', async ({ page }) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
-  for (const route of ['/', '/research/', '/project/', '/cv/']) {
+  for (const route of ['/', '/#research', '/#project', '/#cv']) {
     await page.goto(base + route);
     for (const language of ['en', 'zh']) {
       await page.selectOption('#language', language);

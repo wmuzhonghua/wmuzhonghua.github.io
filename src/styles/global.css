@@ -13,6 +13,12 @@ body{isolation:isolate}.ambient{z-index:-2}.particle-background{position:fixed;i
 @media print{.particle-background{display:none!important}}
 @media(forced-colors:active),(prefers-contrast:more){.particle-background{display:none}}
 
+.site-section+.site-section{border-top:1px solid var(--line)}
+.site-section:not(#home){padding-block:24px}
+#home .home-shell{padding-bottom:60px}
+html{scroll-padding-top:calc(var(--header-height, 88px) + 12px)}
+@media print{body.print-cv .site-section:not(#cv){display:none}}
+
 /* Personal academic content: longer citations and complete CV. */
 .hero-content,.research-copy,.project-copy{min-width:0}.hero h1{font-size:clamp(2.625rem,4.4vw,3.8125rem)}.portrait>span{letter-spacing:0;font-size:4.5rem}.portrait-area>p{font-size:0.625rem;text-align:center}.text-link{display:inline-block;font-size:0.8125rem;margin-top:16px}.publication-section{margin-top:42px}.section-label{font-size:1.25rem;margin-bottom:20px}.section-label>span{font-size:0.75rem;font-weight:400;color:var(--muted);margin-left:12px;letter-spacing:0}.research-copy h2{font-size:1.1875rem;line-height:1.5;letter-spacing:-.3px}.research-copy .authors{line-height:1.8}.publication-item{padding:23px 0;border-bottom:1px solid var(--line)}.publication-meta{display:flex;gap:12px;color:var(--accent);font-size:0.6875rem;margin-bottom:8px}.publication-item h3{font-size:1.0625rem;font-weight:500;line-height:1.6;margin-bottom:8px}.publication-item .authors{margin-bottom:5px;line-height:1.8}.journal{font-size:0.8125rem;color:var(--muted);font-style:italic}.section-intro{font-size:0.75rem;color:var(--muted)}.actual-projects{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:40px}.project-copy .project-role{font-size:0.6875rem;color:var(--accent);margin-bottom:12px}.project-copy h2{font-size:1.5rem;overflow-wrap:anywhere}.project-copy h3{font-size:0.875rem;margin-bottom:14px}.project-details{font-size:0.8125rem;color:var(--muted);padding-left:18px;line-height:1.9}.project-details li+li{margin-top:10px}.project-copy .project-note{font-size:0.6875rem}.cv-identity{padding:25px 0 30px}.cv-identity h2{font-size:1.4375rem}.cv-identity h2 span{font-size:1rem;color:var(--muted);font-weight:400;margin-left:12px}.cv-identity p,.cv-identity>a{font-size:0.8125rem}.section-translation{font-size:0.75rem;color:var(--muted);font-weight:400;letter-spacing:0;margin-left:10px;display:inline-block}.cv-publications{padding-left:20px;margin:0}.cv-publications li{padding:6px 0 12px}.cv-publications h3{font-size:0.875rem;color:var(--text);line-height:1.6}.cv-publications p{font-size:0.75rem;color:var(--muted);margin-top:4px}.grant-entry{padding:12px 0}.grant-entry h3{font-size:0.9375rem;line-height:1.8}.grant-program{font-size:0.75rem;color:var(--accent);margin-bottom:4px}.award-entry{padding:10px 0}.award-entry strong{font-weight:500;color:var(--text)}.award-entry>p{font-size:0.75rem;color:var(--muted);margin-top:4px}.cv-entry p{line-height:1.9}.authors{overflow-wrap:anywhere}
 @media(max-width:540px){.actual-projects{grid-template-columns:1fr}.hero h1{font-size:2.75rem}.portrait>span{font-size:3.4375rem}.section-label>span{display:block;margin:4px 0 0}.project-copy h2{font-size:1.4375rem}.section-translation{margin-left:0;display:block;margin-top:3px}.cv-identity h2 span{display:block;margin:4px 0 0}.research-copy h2{font-size:1.125rem}}
@@ -63,3 +69,91 @@ html[lang=en] .home-affiliation p+p{margin-top:8px}
 @media(max-width:800px){.language-control{margin-left:auto}.theme-control{margin-left:0}.nav-actions{gap:8px}.nav-links{flex:1 0 100%}.entry-meta{flex-wrap:wrap}}
 
 .paper-abstract summary>span[data-i18n]{font-size:.8125rem;color:var(--text)}
+
+/* 2026-12 design refresh: scroll storytelling, readable type, compact publication cards. */
+.scroll-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.scroll-progress>span{display:block;height:100%;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--scroll-progress,0));opacity:.85}
+.section-dots{position:fixed;right:max(22px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:6px}
+.section-dots a{position:relative;display:flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--muted);font-size:.75rem}
+.section-dots a:hover{text-decoration:none;color:var(--accent)}
+.section-dots .dot{width:8px;height:8px;border-radius:50%;background:var(--line);border:1px solid color-mix(in srgb,var(--muted) 40%,transparent);transition:transform .25s,background .25s}
+.section-dots .dot-label{position:absolute;right:26px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:0;translate:6px 0;transition:opacity .2s,translate .2s;background:var(--glass);backdrop-filter:blur(8px);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.section-dots a:hover .dot-label,.section-dots a:focus-visible .dot-label{opacity:1;translate:0 0}
+.section-dots a[aria-current] .dot{background:var(--accent);border-color:var(--accent);transform:scale(1.45)}
+@media(max-width:1260px){.section-dots{display:none}}
+.reveal{opacity:0;translate:0 26px;transition:opacity .7s ease,translate .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.is-visible{opacity:1;translate:0 0}
+@media print{.reveal{opacity:1!important;translate:none!important}.section-dots,.scroll-progress{display:none!important}}
+
+/* Sections: same width, same heading scale, clearer rhythm between chapters. */
+.site-section:not(#home){padding-block:56px 40px}
+.page-shell,.cv-shell{max-width:1080px;padding-inline:30px;margin-inline:auto}
+.cv-shell{padding-top:60px}
+.page-heading h1,.cv-heading h1{font-size:2.75rem;letter-spacing:-1.2px;margin-top:10px}
+.page-heading>p:last-child{font-size:1rem;max-width:640px}
+.research-shell .page-heading h1{margin-top:0}
+
+/* Readable type on screen (root is 18px; nothing below ~14px). Print keeps its own scale. */
+@media screen{
+  .nav-links a{font-size:.9rem}
+  .theme-control select,.language-control{font-size:.8rem}
+  .language-control>span{font-size:.75rem}
+  .eyebrow{font-size:.75rem;letter-spacing:2px}
+  .tags>span{font-size:.8rem;padding:5px 13px}
+  .button{font-size:.9rem;padding:12px 22px}
+  .home-bottom{font-size:.8rem}
+  .footer-inner{font-size:.8rem}
+  .bio{font-size:1rem;max-width:520px}
+  .scholar-heading p,.scholar-chart figcaption,.citation-count,.citation-year{font-size:.8rem}
+  .scholar-metrics dt{font-size:.85rem}
+  .project-copy .project-role,.project-copy .project-note{font-size:.8rem}
+  .project-copy h3{font-size:.95rem}
+  .project-copy p,.project-details{font-size:.9rem}
+  .art-index{font-size:.75rem}
+  .print-button,.copy-button,#copy-status{font-size:.8rem}
+  .cv-identity p,.cv-identity>a,.cv-entry p,.cv-section>p{font-size:.9rem}
+  .cv-publications h3{font-size:.95rem}
+  .cv-publications p,.award-entry>p{font-size:.85rem}
+  .grant-program,.section-translation{font-size:.8rem}
+  .text-link{font-size:.85rem}
+}
+
+/* Publication groups and compact cards. */
+.paper-group{margin-top:44px}
+.paper-group-title{display:flex;align-items:center;gap:12px;font-size:1.25rem;font-weight:600;letter-spacing:-.3px;margin-bottom:18px}
+.paper-group-title::after{content:'';flex:1;height:1px;background:var(--line)}
+.paper-group-count{font-size:.8rem;font-weight:500;color:var(--accent);background:var(--chip);border-radius:20px;padding:1px 10px;font-variant-numeric:tabular-nums}
+.papers-list{gap:18px}
+.paper-record{padding:26px 30px 20px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.paper-record:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 16px 40px #453a2b10}
+.paper-record:target{border-color:var(--accent)}
+.paper-topline{font-size:.85rem;margin-bottom:12px}
+.paper-year-badge{font-variant-numeric:tabular-nums;font-weight:600}
+.paper-venue{color:var(--text)}
+.paper-role{font-size:.8rem;font-weight:600;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:20px;padding:1px 10px}
+.paper-record .paper-title{font-size:1.25rem;line-height:1.45;letter-spacing:-.25px;font-weight:650;overflow-wrap:anywhere}
+.paper-title-zh{font-size:.95rem;margin:6px 0 12px}
+.paper-record .authors{font-size:.85rem;margin-bottom:4px}
+.paper-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin-bottom:14px}
+.paper-citation{font-size:.85rem}
+.paper-dates{font-size:.8rem;margin-top:0}
+.paper-metrics{display:flex;flex-wrap:wrap;gap:8px;padding:0;background:none;border:0;border-radius:0}
+.paper-metrics>div{display:flex;align-items:baseline;gap:8px;min-width:0;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.paper-metrics dt{font-size:.75rem;margin:0;white-space:nowrap;color:var(--accent);font-weight:600}
+.paper-metrics dd{font-size:.82rem;line-height:1.6}
+.paper-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 20px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.paper-identifiers{margin:0;font-size:.85rem;gap:6px 18px}
+.paper-abstract{margin:0;border:0;padding:0}
+.paper-abstract[open]{flex-basis:100%}
+.paper-abstract summary{font-size:.9rem;padding:4px 0;list-style:none}
+.paper-abstract summary::-webkit-details-marker{display:none}
+.paper-abstract[open] summary{justify-content:flex-end}
+.paper-abstract summary>span[data-i18n]{font-size:.85rem;color:var(--accent)}
+.abstract-columns{margin-top:12px}
+.abstract-columns h3{font-size:.95rem}
+.abstract-columns h3 span{font-size:.75rem}
+.abstract-columns p{font-size:.9rem}
+@media(max-width:700px){.paper-record{padding:20px 18px 16px}.paper-record .paper-title{font-size:1.1rem}.paper-metrics>div{flex-direction:column;gap:2px}.paper-group-title{font-size:1.1rem}.paper-abstract[open] summary{justify-content:flex-start}}
+@media(max-width:540px){.page-heading h1,.cv-heading h1{font-size:2.1rem}.page-shell,.cv-shell{padding-inline:20px}.site-section:not(#home){padding-block:36px 24px}.eyebrow{font-size:.75rem}.home-bottom,.footer-inner{font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){.paper-record:hover{transform:none}}
+@media print{.paper-footer{border:0}.paper-record:hover{transform:none;box-shadow:none}.paper-group-title::after{display:none}}

@@ -1,0 +1,21 @@
+---
+const { section } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>正在跳转</title>
+  <noscript><meta http-equiv="refresh" content={`0;url=${base}#${section}`} /></noscript>
+</head>
+<body data-base={base} data-section={section}>
+  <a href={`${base}#${section}`}>前往首页</a>
+  <script is:inline>
+    const { base, section } = document.body.dataset;
+    const hash = location.hash || `#${section}`;
+    location.replace(`${base}${hash}`);
+  </script>
+</body>
+</html>

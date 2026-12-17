@@ -1,5 +1,21 @@
 # 个人学术网站
 
+## 设计更新：滑动浏览与可读性（2026-12-17）
+
+- 首屏占满一屏，底部有“向下浏览”提示；导航下方有阅读进度条；宽屏右侧有四个栏目圆点，标示并跳转当前栏目。卡片和栏目进入视口时淡入（减少动态效果、打印和禁用 JavaScript 时直接显示）。
+- 不使用整屏强制吸附：研究栏目较长，强制吸附会跳过内容。
+- 屏幕上的辅助文字统一放大，最小约 14px（原来很多是 11–13.5px）；打印简历字号不变。新增样式集中在 `src/styles/global.css` 末尾的 “2026-12 design refresh” 一节。
+- 三个栏目标题统一字号和内容宽度，简历标题加句点。论文分为“第一 / 共同第一作者”和“合作论文”两组并显示篇数，原有排序不变；卡片改为紧凑排版（期刊与日期一行、两项指标为标签、链接与摘要按钮同一行），研究栏目桌面高度由约 11000px 降至约 8300px。
+- Google Scholar 数据更新为 2026-12-17：引用 177，h 指数 9，i10 指数 9。
+- 验证：生产构建通过；15 项 Playwright 测试通过；检查了 1440/390px 截图、深色和英文模式，无横向溢出。
+
+## 单页滚动导航（2026-11-05）
+
+- 首页将 Home、Research、Project、CV 四个栏目按顺序连续展示。导航点击定位到栏目；正常上下滚动时，导航和页面标题自动切换为当前栏目。
+- 旧 `/research/`、`/project/`、`/cv/` 地址转到首页相应栏目，旧论文 PMID 和联系区固定链接继续可用。禁用 JavaScript 时，首页锚点导航仍可使用。
+- 上一轮的“滚动到页尾再切换独立页面”方案已由此方案取代。
+- 验证完成：生产构建通过；浏览器测试覆盖四栏目连续展示、滚轮与导航高亮、长论文列表、旧地址与 PMID 固定链接、双语和 320/390/900/1440px 布局、移动端、无 JavaScript 锚点，以及简历单独打印，共 15 项通过。
+
 ## 当前展示调整（2026-11-04）
 
 - 简历荣誉部分移除南强计划、腾讯奖学金及十佳优秀学生奖学金的入选人数和连续入选说明，中英文同步精简，保留奖项名称、年份及单位。
@@ -30,7 +46,7 @@
 
 ## 项目概况
 
-参考 https://nehsgnail.github.io/cv/ 及其主页、Research、Project 页，独立编写四页个人学术网站。以简洁排版、Claude 风格的暖米白与陶土色、半透明导航、响应式布局、明暗主题和鼠标交互粒子为主要视觉特点。个人内容已依据用户提供的《卢忠华_简历整理.md》整理，包含教育经历、环境健康研究、软件成果、参与课题及荣誉。
+参考 https://nehsgnail.github.io/cv/ 及其主页、Research、Project 页，编写连续展示四个栏目的个人学术网站。以简洁排版、Claude 风格的暖米白与陶土色、半透明导航、响应式布局、明暗主题和鼠标交互粒子为主要视觉特点。个人内容已依据用户提供的《卢忠华_简历整理.md》整理，包含教育经历、环境健康研究、软件成果、参与课题及荣誉。
 
 ## 参考站的实现分析
 
@@ -70,10 +86,9 @@ npm run preview
 - `src/data/manuscripts.json`：原简历剩余的 1 项未纳入正式论文汇编的稿件。
 - `docs/publications-source-2026-11-04.md`：新论文汇编原文快照。
 - `scripts/import-publications.mjs`：从该文档可重复生成结构化论文记录。
-- `src/pages/index.astro`：主页。
-- `src/pages/research.astro`：研究。
-- `src/pages/project.astro`：项目。
-- `src/pages/cv.astro`：简历，支持浏览器打印 / 保存 PDF。
+- `src/pages/index.astro`：单页入口，按顺序展示四个栏目。
+- `src/components/ResearchSection.astro`、`ProjectSection.astro`、`CvSection.astro`：研究、项目、简历内容；简历支持单独打印 / 保存 PDF。
+- `src/pages/research.astro`、`project.astro`、`cv.astro`：旧地址跳转到单页锚点。
 - `src/layouts/Layout.astro`：导航、页脚和主题选择。
 - `src/styles/global.css`：样式、移动端适配、打印排版，以及浅深色配色变量。
 - `src/components/ParticleBackground.astro`：全站 Canvas 粒子背景、鼠标惯性推动和轻微滚动视差。
@@ -83,11 +98,11 @@ npm run preview
 
 ## 部署配置
 
-网站已上线：https://wmuzhonghua.github.io/ 。论文页：https://wmuzhonghua.github.io/research/ 。
+网站已上线：https://wmuzhonghua.github.io/ 。本地修改尚未重新发布；发布后研究栏目地址为 `/#research`，旧 `/research/` 地址仍可跳转。
 
 后续修改后执行 `git add .`、`git commit -m "Update website"`、`git push`，GitHub Actions 会自动重新构建并发布；可在仓库 Actions 页面查看进度。
 
-发布前设置 `SITE_URL` 为自己的站点域名。若发布到 GitHub 项目子目录（例如 `/portfolio/`），同时设置 `BASE_PATH=/portfolio/`；默认根路径为 `/`。项目内导航及图标都读取该路径。将 `npm run build` 生成的 `dist/` 部署到静态托管服务即可。当前已上传源码并配置 `.github/workflows/deploy.yml`：推送到 `main` 后自动构建、发布至 https://wmuzhonghua.github.io/ ，研究页为 https://wmuzhonghua.github.io/research/ 。
+发布前设置 `SITE_URL` 为自己的站点域名。若发布到 GitHub 项目子目录（例如 `/portfolio/`），同时设置 `BASE_PATH=/portfolio/`；默认根路径为 `/`。项目内导航及图标都读取该路径。将 `npm run build` 生成的 `dist/` 部署到静态托管服务即可。当前已上传源码并配置 `.github/workflows/deploy.yml`：推送到 `main` 后自动构建、发布至 https://wmuzhonghua.github.io/ 。
 
 ## 进度（2026-11-04）
 

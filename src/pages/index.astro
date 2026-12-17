@@ -2,11 +2,13 @@
 import T from '../components/T.astro';
 import Layout from '../layouts/Layout.astro';
 import EyeIllustration from '../components/EyeIllustration.astro';
+import ResearchSection from '../components/ResearchSection.astro';
+import ProjectSection from '../components/ProjectSection.astro';
+import CvSection from '../components/CvSection.astro';
 import { profile } from '../data/profile';
-const base = import.meta.env.BASE_URL;
 ---
 <Layout title="Home" active="home">
-  <div class="home-shell">
+  <section id="home" class="site-section" aria-label="首页" data-aria-zh="首页" data-aria-en="Home"><div class="home-shell">
     <div class="hero">
       <div class="hero-content">
         <p class="hello"><T text="你好，我是" en="Hello, I'm" /></p>
@@ -15,22 +17,33 @@ const base = import.meta.env.BASE_URL;
         <p class="home-research-theme"><T text={profile.role} /></p>
         <p class="bio"><T text={profile.bio} /></p>
         <div class="tags">{profile.interests.map(item => <span><T text={item} /></span>)}</div>
-        <div class="hero-buttons"><a class="button primary" href={`${base}research/`}><T text="查看研究" en="View Research" /> <span>↗</span></a><a class="button" href={`${base}cv/`}><T text="查看简历" en="View CV" /> <span>→</span></a></div>
+        <div class="hero-buttons"><a class="button primary" href="#research"><T text="查看研究" en="View Research" /> <span>↗</span></a><a class="button" href="#cv"><T text="查看简历" en="View CV" /> <span>→</span></a></div>
       </div>
       <div class="eye-area"><EyeIllustration /><p><T text="理解健康，拓展可及。" en="Understanding health. Broadening access." /></p></div>
     </div>
-    <div class="home-bottom"><span class="status"><i></i> <T text="欢迎来到我的个人主页" en="Welcome to my personal website" /></span><span><T text="研究 · 创造 · 分享" en="Research. Build. Share." /></span></div>
-  </div>
+    <div class="home-bottom"><span class="status"><i></i> <T text="欢迎来到我的个人主页" en="Welcome to my personal website" /></span><a class="scroll-cue" href="#research"><T text="向下浏览" en="Scroll to explore" /><span class="scroll-cue-arrow" aria-hidden="true"></span></a><span class="home-motto"><T text="研究 · 创造 · 分享" en="Research. Build. Share." /></span></div>
+  </div></section>
+  <ResearchSection />
+  <ProjectSection />
+  <CvSection />
 </Layout>
 
 <style>
-  .home-shell{padding-top:32px}
-  .hero{padding-top:16px}
-  .home-affiliation{margin-top:28px;color:var(--text);font-size:.8125rem;font-weight:700;line-height:1.9}
-  .home-affiliation .home-institution{font-size:1rem;margin-bottom:5px}
-  .home-research-theme{margin-top:24px;font-size:.9375rem;font-weight:500}
+  .home-shell{padding-top:32px;min-height:calc(100svh - var(--header-height, 88px));display:flex;flex-direction:column}
+  .hero{padding-top:16px;flex:1}
+  .home-affiliation{margin-top:28px;color:var(--text);font-size:.9rem;font-weight:700;line-height:1.85}
+  .home-affiliation .home-institution{font-size:1.1rem;margin-bottom:6px}
+  .home-research-theme{margin-top:24px;font-size:1rem;font-weight:500}
   .home-research-theme + .bio{margin-top:10px}
   .eye-area{min-width:0;display:flex;flex-direction:column;align-items:center;gap:22px}
-  .eye-area>p{font-size:.625rem;color:var(--muted);letter-spacing:.5px;text-align:center}
-  @media(max-width:800px){.eye-area{grid-row:1;width:min(100%,300px);margin:0 auto 16px;gap:8px}}
+  .eye-area>p{font-size:.8rem;color:var(--muted);letter-spacing:.6px;text-align:center}
+  .home-bottom{align-items:center;gap:16px}
+  .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:.8rem;letter-spacing:.6px}
+  .scroll-cue:hover{color:var(--accent);text-decoration:none}
+  .scroll-cue-arrow{width:12px;height:12px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg);animation:cue-bob 1.8s ease-in-out infinite}
+  @keyframes cue-bob{0%,100%{translate:0 -3px;opacity:.55}50%{translate:0 4px;opacity:1}}
+  @media(prefers-reduced-motion:reduce){.scroll-cue-arrow{animation:none}}
+  @media(max-width:800px){.eye-area{grid-row:1;width:min(100%,300px);margin:0 auto 16px;gap:8px}.home-shell{min-height:0}}
+  @media(max-width:540px){.home-bottom{justify-content:center}.home-bottom .status,.home-bottom .home-motto{display:none}}
+  @media print{.scroll-cue{display:none}}
 </style>

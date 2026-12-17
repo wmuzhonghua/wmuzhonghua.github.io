@@ -5,8 +5,8 @@ import { profile } from '../data/profile';
 import '../styles/global.css';
 const { title, active = 'home' } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const nav = [['home', '', 'Home', '首页'], ['research', 'research/', 'Research', '研究'], ['project', 'project/', 'Project', '项目'], ['cv', 'cv/', 'CV', '简历']];
-const pageTitleZh = nav.find(([key]) => key === active)?.[3] || title;
+const nav = [['home', 'Home', '首页'], ['research', 'Research', '研究'], ['project', 'Project', '项目'], ['cv', 'CV', '简历']];
+const pageTitleZh = nav.find(([key]) => key === active)?.[2] || title;
 const descriptionZh = `${profile.chineseName}（${profile.name}）的个人学术网站：${profile.institution}，关注医疗可及性、环境暴露与人群眼健康、生殖健康。`;
 const descriptionEn = 'Academic portfolio of Zhonghua Lu at the School of Ophthalmology and Optometry, Wenzhou Medical University. Research on healthcare access, environmental exposures, eye health and reproductive health.';
 ---
@@ -17,7 +17,7 @@ const descriptionEn = 'Academic portfolio of Zhonghua Lu at the School of Ophtha
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content={descriptionZh} data-description-zh={descriptionZh} data-description-en={descriptionEn} />
   <meta name="theme-color" content="#faf9f5" />
-  <title data-title-zh={`${pageTitleZh} · ${profile.name}`} data-title-en={`${title} · ${profile.name}`}>{pageTitleZh} · {profile.name}</title>
+  <title data-title-zh={`${pageTitleZh} · ${profile.name}`} data-title-en={`${title} · ${profile.name}`} data-site-name={profile.name}>{pageTitleZh} · {profile.name}</title>
   <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
   <script is:inline>
     try { const theme = localStorage.getItem('theme'); if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme; } catch {}
@@ -36,14 +36,71 @@ const descriptionEn = 'Academic portfolio of Zhonghua Lu at the School of Ophtha
     <nav class="nav-wrap" aria-label="主导航" data-aria-zh="主导航" data-aria-en="Main navigation">
       <a class="brand" href={base}><span class="brand-icon">✳</span><span>{profile.name}'s Portfolio</span></a>
       <div class="nav-actions">
-        <div class="nav-links">{nav.map(([key, path, label, zh]) => <a href={`${base}${path}`} aria-current={active === key ? 'page' : undefined}><T text={zh} en={label} /></a>)}</div>
+        <div class="nav-links">{nav.map(([key, label, zh]) => <a href={`${base}#${key}`} data-section={key} aria-current={active === key ? 'page' : undefined}><T text={zh} en={label} /></a>)}</div>
         <label class="theme-control"><span aria-hidden="true">◐</span><select id="theme" aria-label="选择配色主题" data-aria-zh="选择配色主题" data-aria-en="Color theme"><option value="system" data-i18n data-zh="跟随系统" data-en="System">跟随系统</option><option value="light" data-i18n data-zh="浅色" data-en="Light">浅色</option><option value="dark" data-i18n data-zh="深色" data-en="Dark">深色</option></select></label>
         <label class="language-control"><span aria-hidden="true">中 / EN</span><select id="language" aria-label="显示语言" data-aria-zh="显示语言" data-aria-en="Display language"><option value="auto" data-i18n data-zh="跟随浏览器" data-en="Browser">跟随浏览器</option><option value="zh">中文</option><option value="en">English</option></select></label>
       </div>
     </nav>
+    <div class="scroll-progress" aria-hidden="true"><span></span></div>
   </header>
+  <nav class="section-dots" aria-hidden="true">{nav.map(([key, label, zh]) => <a href={`${base}#${key}`} tabindex="-1" data-section={key} aria-current={active === key ? 'true' : undefined}><span class="dot" aria-hidden="true"></span><span class="dot-label"><T text={zh} en={label} /></span></a>)}</nav>
   <main id="main"><slot /></main>
-  <footer><div class="footer-inner"><p>© {new Date().getFullYear()} {profile.name}. <span class="footer-note"><T text="始于好奇。" en="Made with curiosity." /></span></p><div class="socials">{profile.socials.filter(s => s.url).map(s => <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>)}<a href={`${base}cv/#contact`}><T text="联系我 ↗" en="Contact ↗" /></a></div></div></footer>
+  <footer><div class="footer-inner"><p>© {new Date().getFullYear()} {profile.name}. <span class="footer-note"><T text="始于好奇。" en="Made with curiosity." /></span></p><div class="socials">{profile.socials.filter(s => s.url).map(s => <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>)}<a href={`${base}#contact`}><T text="联系我 ↗" en="Contact ↗" /></a></div></div></footer>
+  <script is:inline>
+    (() => {
+      const header = document.querySelector('.site-header');
+      const sections = [...document.querySelectorAll('main > .site-section')];
+      const links = [...document.querySelectorAll('.nav-links a[data-section]')];
+      const dots = [...document.querySelectorAll('.section-dots a[data-section]')];
+      const pageTitle = document.querySelector('title');
+      const root = document.documentElement;
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        const headerHeight = header.getBoundingClientRect().height;
+        root.style.setProperty('--header-height', `${headerHeight}px`);
+        const scrollable = root.scrollHeight - innerHeight;
+        root.style.setProperty('--scroll-progress', String(scrollable > 0 ? Math.min(1, scrollY / scrollable) : 0));
+        const current = [...sections].reverse().find(section => section.getBoundingClientRect().top <= headerHeight + 48) || sections[0];
+        for (const link of links) {
+          if (link.dataset.section === current.id) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+        }
+        for (const dot of dots) {
+          if (dot.dataset.section === current.id) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        }
+        const label = links.find(link => link.dataset.section === current.id)?.querySelector('[data-i18n]');
+        if (label) pageTitle.textContent = `${label.dataset[document.documentElement.lang === 'en' ? 'en' : 'zh']} · ${pageTitle.dataset.siteName}`;
+      };
+      const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule);
+      document.addEventListener('languagechange', schedule);
+      if (window.ResizeObserver) new ResizeObserver(schedule).observe(header);
+      schedule();
+      addEventListener('load', schedule, { once: true });
+    })();
+  </script>
+  <script is:inline>
+    // 内容进入视口时淡入；减少动态效果、无 IntersectionObserver 或打印时直接显示。
+    (() => {
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const items = document.querySelectorAll('.page-heading, .cv-heading, .scholar-summary, .paper-group-title, .paper-record, .project-card, .cv-identity, .cv-section');
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+      items.forEach(item => {
+        const top = item.getBoundingClientRect().top;
+        if (top < innerHeight) return;
+        item.classList.add('reveal');
+        observer.observe(item);
+      });
+      const revealAll = () => items.forEach(item => item.classList.add('is-visible'));
+      addEventListener('beforeprint', revealAll);
+      addEventListener('hashchange', () => { const target = document.getElementById(location.hash.slice(1)); target?.classList.add('is-visible'); target?.closest('.reveal')?.classList.add('is-visible'); });
+    })();
+  </script>
   <script is:inline>
     (() => {
       const languageSelect = document.getElementById('language');
